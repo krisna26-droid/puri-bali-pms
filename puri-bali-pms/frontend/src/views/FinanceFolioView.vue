@@ -49,6 +49,7 @@
           <button type="button" class="btn-sec" @click="recordCash">Cash Full Pay</button>
           <button type="button" class="btn-sec" @click="createGateway('xendit', 'IDR')">Xendit Link (IDR)</button>
           <button type="button" class="btn-sec" @click="createGateway('flywire', 'USD')">Flywire Link (USD)</button>
+          <button type="button" class="btn-sec" @click="showInvoice = true">Print Tax Invoice</button>
         </div>
 
         <div v-if="lastGateway" class="gw-box">
@@ -112,6 +113,32 @@
         <div>Balance: Rp {{ Number(acc.current_balance).toLocaleString('id-ID') }} / Limit Rp {{ Number(acc.credit_limit).toLocaleString('id-ID') }}</div>
       </div>
     </div>
+
+    <!-- PRINTABLE BALI TAX INVOICE MODAL -->
+    <div v-if="showInvoice && selectedFolio" class="modal-backdrop" @click.self="showInvoice = false">
+      <div class="invoice-sheet">
+        <div class="row-between">
+          <div>
+            <h2>PURI BALI RESORT &amp; VILLAS</h2>
+            <div class="meta">Official Tax Invoice &middot; {{ selectedFolio.folio.folio_number }}</div>
+          </div>
+          <div class="no-print btn-group">
+            <button type="button" class="btn-primary" @click="printInvoice">Print / Save PDF</button>
+            <button type="button" class="btn-sec" @click="showInvoice = false">Close</button>
+          </div>
+        </div>
+        <hr />
+        <div v-for="it in selectedFolio.items.filter((x) => !x.is_voided)" :key="it.id" class="item-line">
+          <span>{{ it.business_date }} &middot; {{ it.description }}</span>
+          <span>Rp {{ Number(it.total_amount).toLocaleString('id-ID') }}</span>
+        </div>
+        <div class="invoice-totals">
+          <div>Total Charges: <strong>Rp {{ Number(selectedFolio.folio.total_charges).toLocaleString('id-ID') }}</strong></div>
+          <div>Total Payments: <strong>Rp {{ Number(selectedFolio.folio.total_payments).toLocaleString('id-ID') }}</strong></div>
+          <div>Balance Due: <strong>Rp {{ Number(selectedFolio.folio.balance).toLocaleString('id-ID') }}</strong></div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -129,6 +156,8 @@ const arAccounts = ref([]);
 const lastGateway = ref(null);
 const banner = ref('');
 const bannerTone = ref('info');
+const showInvoice = ref(false);
+function printInvoice() { window.print(); }
 
 const chargeForm = ref({ item_type: 'fnb', description: '', unit_amount: 150000 });
 const refundForm = ref({ folio_id: '', amount: 100000, reason: '' });
@@ -276,4 +305,8 @@ onMounted(loadAll);
 .banner.ok { background: #dcfce7; color: #166534; }
 .banner.err { background: #fee2e2; color: #991b1b; }
 .banner.info { background: #e0f2fe; color: #075985; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: grid; place-items: center; z-index: 80; padding: 16px; }
+.invoice-sheet { background: #fff; width: 100%; max-width: 640px; border-radius: 10px; padding: 24px; }
+.invoice-totals { margin-top: 16px; text-align: right; display: flex; flex-direction: column; gap: 4px; }
+@media print { .no-print { display: none !important; } }
 </style>

@@ -12,6 +12,7 @@ describe('AppShell', () => {
         { path: '/', component: { template: '<div>Home</div>' } },
         { path: '/login', component: { template: '<div>Login</div>' } },
         { path: '/inventory', component: { template: '<div>Inv</div>' } },
+        { path: '/booking-engine', component: { template: '<div>Booking</div>' } },
         { path: '/modules/:slug', component: { template: '<div>Module</div>' } },
       ],
     });

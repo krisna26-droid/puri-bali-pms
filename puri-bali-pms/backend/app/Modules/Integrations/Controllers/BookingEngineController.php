@@ -1,10 +1,11 @@
-﻿<?php
+<?php
 
 namespace App\Modules\Integrations\Controllers;
 
 use App\Core\Audit\AuditLogger;
 use App\Core\Http\Controllers\ApiController;
 use App\Modules\Finance\Services\FolioService;
+use App\Modules\Finance\Services\PaymentGatewayService;
 use App\Modules\Inventory\Services\InventoryLockService;
 use App\Modules\Inventory\Services\TaxQuoteService;
 use Carbon\Carbon;
@@ -19,6 +20,7 @@ class BookingEngineController extends ApiController
         private readonly TaxQuoteService $taxQuote,
         private readonly InventoryLockService $inventoryLock,
         private readonly FolioService $folioService,
+        private readonly PaymentGatewayService $gatewayService,
         private readonly AuditLogger $audit
     ) {
     }
@@ -103,8 +105,8 @@ class BookingEngineController extends ApiController
                 'rate_plan_name' => $ratePlan->name,
                 'sellable_rooms' => $sellable,
                 'subtotal' => $quote['subtotal'],
-                'service_charge' => $quote['service_charge'],
-                'tax_amount' => $quote['tax_amount'],
+                'service_charge' => $quote['service_charge_total'],
+                'tax_amount' => $quote['tax_total'],
                 'original_total' => number_format($grand, 2, '.', ''),
                 'promo_applied' => $promo ? $promo->code : null,
                 'discount_amount' => number_format($discount, 2, '.', ''),
@@ -144,6 +146,8 @@ class BookingEngineController extends ApiController
             'guest_phone' => ['required', 'string', 'max:40'],
             'adults' => ['sometimes', 'integer', 'min:1', 'max:6'],
             'promo_code' => ['nullable', 'string', 'max:32'],
+            'payment_provider' => ['sometimes', 'in:none,xendit,flywire'],
+            'payer_currency' => ['sometimes', 'string', 'size:3'],
         ]);
 
         $quote = $this->taxQuote->quoteStay(
@@ -251,8 +255,8 @@ class BookingEngineController extends ApiController
                 'adults' => $data['adults'] ?? 2,
                 'children' => 0,
                 'subtotal_amount' => $quote['subtotal'],
-                'service_charge_amount' => $quote['service_charge'],
-                'tax_amount' => $quote['tax_amount'],
+                'service_charge_amount' => $quote['service_charge_total'],
+                'tax_amount' => $quote['tax_total'],
                 'total_amount' => $finalTotal,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -317,7 +321,20 @@ class BookingEngineController extends ApiController
             return $this->fail($result['error'], 'No sellable rooms available for selected dates', 409);
         }
 
+        $provider = $data['payment_provider'] ?? 'none';
+        if (in_array($provider, ['xendit', 'flywire'], true) && (float) $result['final_total'] > 0) {
+            $payerCurr = $data['payer_currency'] ?? ($provider === 'xendit' ? 'IDR' : 'USD');
+            $result['payment_session'] = $this->gatewayService->createGatewaySession(
+                $property->id,
+                $result['folio_id'],
+                $provider,
+                (float) $result['final_total'],
+                $payerCurr,
+                null,
+                'GUEST_BOOKING_ENGINE'
+            );
+        }
+
         return $this->ok($result, 'Created', 201);
     }
 }
-

@@ -20,4 +20,3 @@ Write-Host ""
 Write-Host "PURI BALI PMS LITE - WAVE 5 (ALL MODULES M01-M18) COMPLETE!" -ForegroundColor Green
 Write-Host "Open http://localhost:5173/booking-engine (Public Direct Booking, Promo: BALI15)"
 Write-Host "Open http://localhost:5173/channel-manager (Login: manager@puribali.local / PuriBali2026!)"
-

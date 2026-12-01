@@ -12,6 +12,7 @@ import NightAuditView from '@/views/NightAuditView.vue';
 import ReportsAuditView from '@/views/ReportsAuditView.vue';
 import DirectBookingView from '@/views/DirectBookingView.vue';
 import ChannelManagerView from '@/views/ChannelManagerView.vue';
+import PaymentGatewaysView from '@/views/PaymentGatewaysView.vue';
 import PropertiesSettingsView from '@/views/PropertiesSettingsView.vue';
 import StaffRbacView from '@/views/StaffRbacView.vue';
 import InventoryRatesView from '@/views/InventoryRatesView.vue';
@@ -32,6 +33,7 @@ export const routes = [
       { path: 'housekeeping', name: 'housekeeping', component: HousekeepingBoardView, meta: { requiresAuth: true } },
       { path: 'maintenance', name: 'maintenance', component: MaintenanceView, meta: { requiresAuth: true } },
       { path: 'finance', name: 'finance', component: FinanceFolioView, meta: { requiresAuth: true } },
+      { path: 'payment-gateways', name: 'payment-gateways', component: PaymentGatewaysView, meta: { requiresAuth: true } },
       { path: 'night-audit', name: 'night-audit', component: NightAuditView, meta: { requiresAuth: true } },
       { path: 'reports', name: 'reports', component: ReportsAuditView, meta: { requiresAuth: true } },
       { path: 'booking-engine', name: 'booking-engine', component: DirectBookingView },

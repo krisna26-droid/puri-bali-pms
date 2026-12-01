@@ -55,6 +55,10 @@
           <span>Folios, Payments &amp; AR</span>
           <span class="wave-pill active-pill">W4</span>
         </RouterLink>
+        <RouterLink v-if="auth.can('finance.view')" to="/payment-gateways" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Xendit &amp; Flywire Hub</span>
+          <span class="wave-pill active-pill">W7</span>
+        </RouterLink>
         <RouterLink v-if="auth.can('night_audit.run')" to="/night-audit" class="nav-item" active-class="active" @click="mobileNavOpen = false">
           <span>Night Audit</span>
           <span class="wave-pill active-pill">W4</span>
@@ -115,6 +119,7 @@
         <RouterView :key="auth.activePropertyId || 'anon'" />
       </main>
     </div>
+    <ToastHost />
   </div>
 </template>
 
@@ -123,6 +128,7 @@ import { onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import StatusBadge from '@/components/StatusBadge.vue';
+import ToastHost from '@/components/ToastHost.vue';
 
 const router = useRouter();
 const auth = useAuthStore();

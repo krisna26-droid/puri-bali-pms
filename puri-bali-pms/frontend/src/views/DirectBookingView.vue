@@ -31,6 +31,9 @@
       Booking Confirmed! Code: <strong>{{ confirmation.confirmation_code }}</strong> &middot;
       Total: Rp {{ Number(confirmation.final_total).toLocaleString('id-ID') }}
       <span v-if="confirmation.promo_applied">(Promo {{ confirmation.promo_applied }} applied)</span>
+      <div v-if="confirmation.payment_session" style="margin-top:6px;font-weight:500;">
+        Checkout ({{ confirmation.payment_session.payment.provider.toUpperCase() }}): <code>{{ confirmation.payment_session.checkout_url }}</code>
+      </div>
     </div>
     <div v-if="errorMsg" class="banner err">{{ errorMsg }}</div>
 
@@ -53,6 +56,11 @@
         <input v-model="guest.full_name" placeholder="Guest Full Name" required />
         <input v-model="guest.email" type="email" placeholder="Email Address" required />
         <input v-model="guest.phone" placeholder="WhatsApp / Phone" required />
+        <select v-model="guest.payment_provider">
+          <option value="xendit">Pay Now via Xendit (QRIS / VA IDR)</option>
+          <option value="flywire">Pay Now via Flywire (USD Cross-Border)</option>
+          <option value="none">Pay at Property</option>
+        </select>
         <button type="submit" class="btn-primary">Confirm Instant Booking</button>
       </form>
     </div>
@@ -71,7 +79,7 @@ const offers = ref([]);
 const selectedOffer = ref(null);
 const confirmation = ref(null);
 const errorMsg = ref('');
-const guest = ref({ full_name: '', email: '', phone: '' });
+const guest = ref({ full_name: '', email: '', phone: '', payment_provider: 'xendit' });
 
 async function searchAvailability() {
   errorMsg.value = '';
@@ -105,6 +113,8 @@ async function submitReservation() {
         guest_phone: guest.value.phone,
         adults: 2,
         promo_code: promoCode.value || null,
+        payment_provider: guest.value.payment_provider,
+        payer_currency: guest.value.payment_provider === 'flywire' ? 'USD' : 'IDR',
       }),
     });
     confirmation.value = res.data;

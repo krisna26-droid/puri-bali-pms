@@ -7,7 +7,7 @@ Wave 5 menuntaskan seluruh cakupan Blueprint v1.1 **Puri Bali PMS Lite** (`M01`â
 1. **Database Schema (5 Tabel MySQL 8.4 Baru):**
    - `promo_codes`, `ota_channels`, `ota_room_mappings`, `ota_sync_logs` (unique `(ota_channel_id, external_booking_id)` untuk idempotensi webhook OTA), dan `direct_booking_sessions`.
 2. **M17 Direct Booking Engine Lite (`BookingEngineController` + `DirectBookingView.vue`):**
-   - Pencarian ketersediaan publik real-time dengan kalkulasi pajak Bali (`10% Service + 11% PB1`), dukungan kode promo (`BALI15` 15% & `SANUR250K` Rp 250.000), serta reservasi atomik yang langsung memotong stok `inventory_daily`, membuat `folio`, dan mencatat `audit_logs`.
+   - Pencarian ketersediaan publik real-time dengan kalkulasi pajak Bali (`10% Service + 11% PB1`), dukungan kode promo (`BALI15` 15% & `SANUR250K` Rp 250.000), serta reservasi atomik yang langsung memotong stok `inventory_date_buckets`, membuat `folio`, dan mencatat `audit_logs`.
 3. **M18 Channel Manager Lite (`ChannelManagerController` + `ChannelManagerView.vue`):**
    - Koneksi OTA `Booking.com` & `Agoda`, fitur **Push 14-Day ARI** (Availability, Rates & Inventory) ke simulator OTA, dan webhook inbound bertanda tangan `X-OTA-Secret` (`/api/v1/webhooks/ota/{channelCode}`) yang idempoten pada `external_booking_id`.
 4. **Automated Tests:**

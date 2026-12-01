@@ -6,6 +6,7 @@ use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\StaffController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\Finance\Controllers\FinanceController;
+use App\Modules\Finance\Controllers\PaymentHubController;
 use App\Modules\Finance\Controllers\ReportsController;
 use App\Modules\FrontDesk\Controllers\FrontDeskController;
 use App\Modules\Integrations\Controllers\BookingEngineController;
@@ -27,16 +28,16 @@ Route::prefix('v1')->group(function (): void {
 
 
     // Public Direct Booking Engine Lite (M17) & Signed OTA Inbound Webhook (M18)
-    Route::get('/public/booking/{propertyCode}/availability', [BookingEngineController::class, 'availability']);
-    Route::post('/public/booking/{propertyCode}/reserve', [BookingEngineController::class, 'reserve']);
-    Route::post('/webhooks/ota/{channelCode}', [ChannelManagerController::class, 'inboundOtaBooking']);
+    Route::get('/public/booking/{propertyCode}/availability', [BookingEngineController::class, 'availability'])->middleware('throttle:pms-public-booking');
+    Route::post('/public/booking/{propertyCode}/reserve', [BookingEngineController::class, 'reserve'])->middleware('throttle:pms-public-booking');
+    Route::post('/webhooks/ota/{channelCode}', [ChannelManagerController::class, 'inboundOtaBooking'])->middleware('throttle:pms-webhooks');
 
     // Public Payment Gateway Webhooks (Verified via HMAC/Token + Idempotency)
-    Route::post('/webhooks/xendit', [FinanceController::class, 'webhookXendit'])->name('api.v1.webhooks.xendit');
-    Route::post('/webhooks/flywire', [FinanceController::class, 'webhookFlywire'])->name('api.v1.webhooks.flywire');
+    Route::post('/webhooks/xendit', [FinanceController::class, 'webhookXendit'])->middleware('throttle:pms-webhooks')->name('api.v1.webhooks.xendit');
+    Route::post('/webhooks/flywire', [FinanceController::class, 'webhookFlywire'])->middleware('throttle:pms-webhooks')->name('api.v1.webhooks.flywire');
 
     // Authentication (Wave 1 - M02)
-    Route::post('/auth/login', [AuthController::class, 'login'])->name('api.v1.auth.login');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:pms-login')->name('api.v1.auth.login');
 
     // Authenticated & Property-Scoped Routes (BR-058, BR-059, BR-060)
     Route::middleware(['auth:sanctum', 'pms.property'])->group(function (): void {
@@ -143,5 +144,9 @@ Route::prefix('v1')->group(function (): void {
         // M18 Channel Manager Lite (Wave 5)
         Route::get('/channels', [ChannelManagerController::class, 'index'])->middleware('pms.permission:channels.view');
         Route::post('/channels/{channelId}/push-ari', [ChannelManagerController::class, 'pushAri'])->middleware('pms.permission:channels.manage');
+
+        // Wave 7 Dedicated Xendit & Flywire Payment Hub
+        Route::get('/payment-gateways/overview', [PaymentHubController::class, 'overview'])->middleware('pms.permission:finance.view');
+        Route::post('/payment-gateways/payments/{paymentId}/refund', [PaymentHubController::class, 'refund'])->middleware('pms.permission:finance.approve_sod');
     });
 });

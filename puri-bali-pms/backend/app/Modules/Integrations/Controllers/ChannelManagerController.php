@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Modules\Integrations\Controllers;
 
@@ -260,8 +260,8 @@ class ChannelManagerController extends ApiController
                 'adults' => $data['adults'] ?? 2,
                 'children' => 0,
                 'subtotal_amount' => $quote['subtotal'] ?? $grand,
-                'service_charge_amount' => $quote['service_charge'] ?? 0,
-                'tax_amount' => $quote['tax_amount'] ?? 0,
+                'service_charge_amount' => $quote['service_charge_total'] ?? 0,
+                'tax_amount' => $quote['tax_total'] ?? 0,
                 'total_amount' => $grand,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -324,4 +324,3 @@ class ChannelManagerController extends ApiController
         return $this->ok($res, 'Created', 201);
     }
 }
-
