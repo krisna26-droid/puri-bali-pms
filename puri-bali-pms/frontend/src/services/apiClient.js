@@ -15,9 +15,14 @@ export async function apiRequest(path, options = {}) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${env.apiBaseUrl}${normalizedPath}`;
 
+  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('pms_token') : null;
+  const activePropertyId = typeof localStorage !== 'undefined' ? localStorage.getItem('pms_active_property_id') : null;
+
   const headers = {
     Accept: 'application/json',
     'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(activePropertyId ? { 'X-Property-ID': activePropertyId } : {}),
     ...(options.headers || {}),
   };
 

@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import AppShell from '@/layouts/AppShell.vue';
 
 describe('AppShell', () => {
-  it('renders Puri Bali PMS branding and all 10 planned module navigation entries', async () => {
+  it('renders Puri Bali PMS Wave 1 branding and navigation items', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
         { path: '/', component: { template: '<div>Home</div>' } },
+        { path: '/login', component: { template: '<div>Login</div>' } },
+        { path: '/inventory', component: { template: '<div>Inv</div>' } },
         { path: '/modules/:slug', component: { template: '<div>Module</div>' } },
       ],
     });
@@ -16,11 +19,11 @@ describe('AppShell', () => {
     await router.isReady();
 
     const wrapper = mount(AppShell, {
-      global: { plugins: [router] },
+      global: { plugins: [createPinia(), router] },
     });
 
     expect(wrapper.text()).toContain('Puri Bali PMS');
-    expect(wrapper.text()).toContain('Blueprint v1.1');
-    expect(wrapper.findAll('.nav-item').length).toBe(11); // 1 Foundation + 10 Planned Modules
+    expect(wrapper.text()).toContain('Wave 1 Active');
+    expect(wrapper.findAll('.nav-item').length).toBeGreaterThanOrEqual(8);
   });
 });

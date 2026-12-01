@@ -2,6 +2,8 @@
 
 use App\Core\Exceptions\ApiExceptionRenderer;
 use App\Core\Http\Middleware\AssignCorrelationId;
+use App\Core\Http\Middleware\RequirePermission;
+use App\Core\Http\Middleware\ResolveActiveProperty;
 use App\Core\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend([
             AssignCorrelationId::class,
             SecurityHeaders::class,
+        ]);
+
+        $middleware->alias([
+            'pms.property' => ResolveActiveProperty::class,
+            'pms.permission' => RequirePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

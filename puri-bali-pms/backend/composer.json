@@ -1,12 +1,13 @@
 {
     "name": "puribali/pms-lite-backend",
     "type": "project",
-    "description": "Puri Bali PMS Lite \u2014 Wave 0 Modular Monolith Backend Foundation (Laravel 12, MySQL 8.4, Redis 7)",
+    "description": "Puri Bali PMS Lite \u2014 Wave 1 Modular Monolith Backend (Identity, Property, Inventory, Rates, Guest)",
     "license": "proprietary",
     "require": {
         "php": "^8.3",
         "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10"
+        "laravel/tinker": "^2.10",
+        "laravel/sanctum": "^4.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

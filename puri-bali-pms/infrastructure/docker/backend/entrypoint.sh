@@ -28,6 +28,7 @@ fi
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   echo "[pms-backend] Running Wave 0 database migrations..."
   php artisan migrate --force --no-interaction
+  php artisan db:seed --force --no-interaction
 fi
 
 exec "$@"
