@@ -5,7 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import AppShell from '@/layouts/AppShell.vue';
 
 describe('AppShell', () => {
-  it('renders Puri Bali PMS Wave 1 branding and navigation items', async () => {
+  it('renders Puri Bali PMS Wave 2 branding and navigation items', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -23,7 +23,7 @@ describe('AppShell', () => {
     });
 
     expect(wrapper.text()).toContain('Puri Bali PMS');
-    expect(wrapper.text()).toContain('Wave 1 Active');
-    expect(wrapper.findAll('.nav-item').length).toBeGreaterThanOrEqual(8);
+    expect(wrapper.text()).toContain('Wave 5 Complete');
+    expect(wrapper.findAll('.nav-item').length).toBeGreaterThanOrEqual(3);
   });
 });

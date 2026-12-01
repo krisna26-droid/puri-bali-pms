@@ -10,6 +10,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             Wave1DemoSeeder::class,
+            Wave2DemoSeeder::class,
+            Wave3DemoSeeder::class,
+            Wave4DemoSeeder::class,
+            Wave5DemoSeeder::class,
         ]);
     }
 }

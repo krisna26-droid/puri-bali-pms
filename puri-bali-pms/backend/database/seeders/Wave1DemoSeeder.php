@@ -101,6 +101,14 @@ class Wave1DemoSeeder extends Seeder
             ['guests.create', 'M08', 'Create guest profiles', false],
             ['guests.view_pii', 'M08', 'Reveal encrypted guest ID numbers (audited)', true],
             ['guests.merge', 'M08', 'Detect duplicates and merge guest profiles', true],
+            ['reservations.view', 'M06', 'View tape chart and reservations', false],
+            ['reservations.create', 'M06', 'Create reservations and assign rooms', false],
+            ['reservations.cancel', 'M06', 'Cancel reservations or mark no-show', true],
+            ['frontdesk.view', 'M07', 'View front desk queues', false],
+            ['frontdesk.checkin', 'M07', 'Execute 4-gate check-in and walk-in', false],
+            ['frontdesk.override_dirty_checkin', 'M07', 'Override dirty-room check-in gate (Manager/Owner)', true],
+            ['frontdesk.room_move', 'M07', 'Move in-house guest to another ready room', false],
+            ['frontdesk.checkout', 'M07', 'Check out in-house guests', false],
         ];
         $permIds = [];
         foreach ($permDefs as [$pcode, $mcode, $desc, $sens]) {
@@ -114,8 +122,8 @@ class Wave1DemoSeeder extends Seeder
 
         $rolePermMap = [
             'ROL-02' => array_keys($permIds),
-            'ROL-03' => ['settings.view', 'settings.manage', 'staff.manage', 'staff.deactivate', 'inventory.view', 'inventory.manage_setup', 'inventory.manage_blocks', 'rates.view', 'rates.manage', 'guests.view', 'guests.create', 'guests.view_pii', 'guests.merge'],
-            'ROL-04' => ['settings.view', 'inventory.view', 'rates.view', 'guests.view', 'guests.create'],
+            'ROL-03' => ['settings.view', 'settings.manage', 'staff.manage', 'staff.deactivate', 'inventory.view', 'inventory.manage_setup', 'inventory.manage_blocks', 'rates.view', 'rates.manage', 'guests.view', 'guests.create', 'guests.view_pii', 'guests.merge', 'reservations.view', 'reservations.create', 'reservations.cancel', 'frontdesk.view', 'frontdesk.checkin', 'frontdesk.override_dirty_checkin', 'frontdesk.room_move', 'frontdesk.checkout'],
+            'ROL-04' => ['settings.view', 'inventory.view', 'rates.view', 'guests.view', 'guests.create', 'reservations.view', 'reservations.create', 'reservations.cancel', 'frontdesk.view', 'frontdesk.checkin', 'frontdesk.room_move', 'frontdesk.checkout'],
             'ROL-07' => ['inventory.view'], // Strict data minimization (BR-024): zero rates/guests/financials
             'ROL-08' => ['inventory.view'],
         ];

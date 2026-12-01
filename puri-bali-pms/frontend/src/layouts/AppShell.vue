@@ -5,14 +5,34 @@
         <div class="brand-mark" aria-hidden="true">PB</div>
         <div>
           <div class="brand-name">Puri Bali PMS</div>
-          <div class="brand-sub">Lite · Wave 1 Active</div>
+          <div class="brand-sub">Lite · Wave 5 Complete</div>
         </div>
       </div>
 
       <nav class="nav-list">
-        <div class="nav-group-label">Active — Wave 0 &amp; Wave 1</div>
+        <div class="nav-group-label">Active — Waves 0–5</div>
         <RouterLink to="/" class="nav-item" active-class="active" @click="mobileNavOpen = false">
           System Health &amp; Status
+        </RouterLink>
+        <RouterLink v-if="auth.isAuthenticated" to="/dashboard" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Operational Dashboard</span>
+          <span class="wave-pill active-pill">W2</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('reservations.view')" to="/tape-chart" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Tape Chart &amp; Bookings</span>
+          <span class="wave-pill active-pill">W2</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('frontdesk.view')" to="/front-desk" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Front Desk Hub</span>
+          <span class="wave-pill active-pill">W2</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('housekeeping.view')" to="/housekeeping" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Housekeeping Board</span>
+          <span class="wave-pill active-pill">W3</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('maintenance.view')" to="/maintenance" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Maintenance &amp; OOS/OOO</span>
+          <span class="wave-pill active-pill">W3</span>
         </RouterLink>
         <RouterLink to="/inventory" class="nav-item" active-class="active" @click="mobileNavOpen = false">
           <span>Inventory, Rates &amp; Quote</span>
@@ -31,7 +51,27 @@
           <span class="wave-pill active-pill">W1</span>
         </RouterLink>
 
-        <div class="nav-group-label">Upcoming — Waves 2–5</div>
+        <RouterLink v-if="auth.can('finance.view')" to="/finance" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Folios, Payments &amp; AR</span>
+          <span class="wave-pill active-pill">W4</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('night_audit.run')" to="/night-audit" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Night Audit</span>
+          <span class="wave-pill active-pill">W4</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('reports.view')" to="/reports" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>18 Reports &amp; Audit</span>
+          <span class="wave-pill active-pill">W4</span>
+        </RouterLink>
+
+        <RouterLink to="/booking-engine" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Direct Booking Engine</span>
+          <span class="wave-pill active-pill">W5</span>
+        </RouterLink>
+        <RouterLink v-if="auth.can('channels.view')" to="/channel-manager" class="nav-item" active-class="active" @click="mobileNavOpen = false">
+          <span>Channel Manager &amp; OTA</span>
+          <span class="wave-pill active-pill">W5</span>
+        </RouterLink>
         <RouterLink
           v-for="mod in plannedNav"
           :key="mod.slug"
@@ -88,14 +128,7 @@ const router = useRouter();
 const auth = useAuthStore();
 const mobileNavOpen = ref(false);
 
-const plannedNav = [
-  { slug: 'reservation', label: 'Reservations & Tape Chart', wave: 'W2' },
-  { slug: 'front-desk', label: 'Front Desk', wave: 'W2' },
-  { slug: 'housekeeping', label: 'Housekeeping & Maint', wave: 'W3' },
-  { slug: 'finance', label: 'Folios, Payments & AR', wave: 'W4' },
-  { slug: 'night-audit', label: 'Night Audit & Reports', wave: 'W4' },
-  { slug: 'integrations', label: 'Xendit, Flywire & OTA', wave: 'W4/5' },
-];
+const plannedNav = [];
 
 onMounted(() => {
   if (auth.isAuthenticated && !auth.user) {
